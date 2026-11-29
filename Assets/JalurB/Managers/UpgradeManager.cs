@@ -132,7 +132,9 @@ public class UpgradeManager : MonoBehaviour
     {
         var eco = EconomyManager.Instance;
         eco.pengaliHarga += u.tambahPengaliHarga;
-        eco.persenTip = Mathf.Max(0f, eco.persenTip + u.tambahPersenTip);
+        // tambahPersenTip sekarang menambah PELUANG pelanggan memberi tip (0.05 = +5 poin persen).
+        eco.peluangTipPerfect = Mathf.Clamp01(eco.peluangTipPerfect + u.tambahPersenTip);
+        eco.peluangTipGood = Mathf.Clamp01(eco.peluangTipGood + u.tambahPersenTip * 0.5f);
         OrderManager.Instance.kapasitas += u.tambahKapasitas;
         if (u.kurangiJedaPelanggan > 0f)
             OrderManager.Instance.jedaPelanggan *= 1f - u.kurangiJedaPelanggan;

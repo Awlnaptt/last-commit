@@ -25,12 +25,15 @@ public static class PasangNPC
 
     // Masing-masing di meja yang berbeda, satu NPC per hari jadi tidak pernah bertumpuk.
     // Skin Kenney Blocky: q = setelan kantor (Kak Raka kerja kantoran),
-    // c = kaus gamer (Dimas, anak IT), i = berkacamata, rambut putih (Ibu). Ganti di aset NPC_* kalau kurang pas.
+    // Dimas memakai Karakter_Dimas (tekstur T_Karakter_Dimas: kacamata, kaus gamer, jeans), karena skin c
+    // bawaan Kenney adalah bapak botak berkumis. Ibu memakai Karakter_Ibu: model character-i dengan tekstur sendiri
+    // (T_Karakter_Ibu: rambut panjang beruban sedikit, anting, blus batik, rok panjang), karena skin i
+    // bawaan Kenney adalah kakek botak berkumis. Ganti di aset NPC_* kalau kurang pas.
     static readonly Rencana[] NPC =
     {
         new Rencana { file = "KakakTingkat", nama = "Kak Raka", peran = "Kakak tingkat", karakter = "q", hari = 2, sapaan = "Eh, adik tingkat! Sini bentar.", dialog = "Dialog_NPC1_KakakTingkat", meja = "Meja3", arah = Vector3.right, cadangan = new Vector3(-3.45f, 0f, -1.20f) },
-        new Rencana { file = "TemanKuliah",  nama = "Dimas",    peran = "Teman kuliah", karakter = "c", hari = 3, sapaan = "Bro... boleh ngobrol bentar?", dialog = "Dialog_NPC2_TemanKuliah",  meja = "Meja2", arah = Vector3.back,  cadangan = new Vector3(-1.70f, 0f,  0.95f) },
-        new Rencana { file = "Ibu",          nama = "Ibu",      peran = "Keluarga", karakter = "i", hari = 5, sapaan = "Nak, Ibu mampir.", dialog = "Dialog_NPC3_Ibu",          meja = "Meja1", arah = Vector3.right, cadangan = new Vector3(-3.45f, 0f,  1.70f) },
+        new Rencana { file = "TemanKuliah",  nama = "Dimas",    peran = "Teman kuliah", karakter = "Dimas", hari = 3, sapaan = "Bro... boleh ngobrol bentar?", dialog = "Dialog_NPC2_TemanKuliah",  meja = "Meja2", arah = Vector3.back,  cadangan = new Vector3(-1.70f, 0f,  0.95f) },
+        new Rencana { file = "Ibu",          nama = "Ibu",      peran = "Keluarga", karakter = "Ibu", hari = 5, sapaan = "Nak, Ibu mampir.", dialog = "Dialog_NPC3_Ibu",          meja = "Meja1", arah = Vector3.right, cadangan = new Vector3(-3.45f, 0f,  1.70f) },
     };
 
     [MenuItem(MenuLastCommit.KARAKTER + "2. Pasang NPC Tetap", false, 2)]

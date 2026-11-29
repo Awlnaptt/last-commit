@@ -21,6 +21,9 @@ MonoBehaviour:
     isi: 'Ponsel bergetar. Pesan dari Ibu: "Jangan lupa makan, Nak."'
   - pembicara: Aku
     potret: {fileID: 0}
+    isi: Email tawaran kerja itu masih ada di laptop lama. Belum kubalas.
+  - pembicara: Aku
+    potret: {fileID: 0}
     isi: Tab untuk melihat upgrade. Kalau sudah siap, buka pintu dengan E.
   pilihan: []
   ketenanganSaatSelesai: 0

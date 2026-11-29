@@ -302,7 +302,6 @@ public class IntroSinematik : MonoBehaviour
         petunjuk.color = new Color(1f, 1f, 1f, 0.45f);
 
         teksJudul = Teks("Judul", new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1600f, 160f), 120f);
-        teksJudul.fontStyle = FontStyles.Bold;
         teksJudul.text = judul;
         teksJudul.color = new Color(0.96f, 0.90f, 0.80f);
         teksJudul.alpha = 0f;
@@ -336,6 +335,8 @@ public class IntroSinematik : MonoBehaviour
         rt.anchoredPosition = posisi;
         rt.sizeDelta = ukuran;
         var t = go.AddComponent<TextMeshProUGUI>();
+        var font = besar >= 100f ? GayaUI.FontJudul : GayaUI.FontIsi;
+        if (font != null) t.font = font;
         t.fontSize = besar;
         t.alignment = TextAlignmentOptions.Center;
         t.raycastTarget = false;

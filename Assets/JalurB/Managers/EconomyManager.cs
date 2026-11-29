@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 // Uang, tip, statistik harian, dan perbandingan pendapatan vs gaji tawaran (GDD slide 9, 10, 15).
 public class EconomyManager : MonoBehaviour
@@ -10,17 +11,33 @@ public class EconomyManager : MonoBehaviour
     [Header("Uang")]
     public int uangAwal = 50000;
 
-    [Header("Tawaran kerja (email hari 4)")]
+    [Header("Tawaran kerja (email hari 1, susulan HR hari 4)")]
     public int gajiTawaran = 8000000;
     [Tooltip("Proyeksi bulanan = rata-rata pemasukan harian x angka ini")]
     public int hariKerjaPerBulan = 26;
 
     [Header("Hasil racik (diubah upgrade)")]
     public float pengaliHarga = 1f;      // upgrade mesin/musik cabang A
-    public float pengaliPremium = 1.2f;  // Perfect = kopi premium
-    public float persenTip = 0.15f;      // tip hanya dari Perfect
     public float pengaliMiss = 0.5f;     // kopi pahit tetap dibayar setengah
-    public float bonusTipTenang = 0.10f; // Ketenangan 70+ : tip +10%
+
+    // Tip mengikuti kebiasaan di Indonesia: tidak wajib dan tidak umum di kafe. Kalau ada, bentuknya
+    // "kembaliannya ambil aja" (pembulatan ke atas) atau beberapa ribu rupiah, bukan persen seperti di Amerika.
+    // Jadi: hanya SEBAGIAN pelanggan yang memberi tip, besarnya Rp 1.000 - Rp 5.000.
+    [Header("Tip (kebiasaan Indonesia: tidak wajib, berupa kembalian)")]
+    [Tooltip("Peluang pelanggan memberi tip setelah racikan Perfect (0.3 = 3 dari 10 pelanggan)")]
+    [Range(0f, 1f)] public float peluangTipPerfect = 0.30f;
+    [Tooltip("Peluang tip setelah racikan Good")]
+    [Range(0f, 1f)] public float peluangTipGood = 0.08f;
+    [Tooltip("Tambahan peluang tip saat Ketenangan di tingkat Tenang (barista ramah, suasana enak)")]
+    [Range(0f, 0.5f)] public float bonusPeluangTenang = 0.10f;
+    [Tooltip("Pelanggan membayar dengan pecahan ini lalu merelakan kembaliannya (Rp 18.000 dibayar Rp 20.000 -> tip Rp 2.000)")]
+    public int kelipatanBayar = 5000;
+    [Tooltip("Kalau harga sudah pas pecahan (mis. Rp 25.000), pelanggan meninggalkan receh sebesar ini")]
+    public int tipReceh = 2000;
+    public int tipMaksimal = 5000;
+
+    // Tip pada penjualan terakhir (0 kalau tidak ada). Dibaca pelanggan untuk berkata "kembaliannya ambil aja".
+    public int TipTerakhir { get; private set; }
 
     public int Uang { get; private set; }
 
@@ -130,19 +147,18 @@ public class EconomyManager : MonoBehaviour
         int bayar;
         int tip = 0;
 
+        // Pelanggan membayar harga menu (dibulatkan ke Rp 500). Perfect = kopi terbaik, bukan harga lebih mahal.
         switch (hasil)
         {
             case HasilRacik.Perfect:
-                bayar = Mathf.RoundToInt(harga * pengaliPremium);
-                float persen = persenTip;
-                if (KetenanganTracker.Instance.Tingkat == TingkatKetenangan.Tenang)
-                    persen *= 1f + bonusTipTenang;
-                tip = Mathf.RoundToInt(bayar * Mathf.Max(0f, persen));
+                bayar = Bulat500(harga);
+                tip = MungkinTip(bayar, peluangTipPerfect);
                 PerfectHariIni++;
                 break;
 
             case HasilRacik.Good:
-                bayar = Mathf.RoundToInt(harga);
+                bayar = Bulat500(harga);
+                tip = MungkinTip(bayar, peluangTipGood);
                 break;
 
             default: // Miss
@@ -152,11 +168,28 @@ public class EconomyManager : MonoBehaviour
                 break;
         }
 
+        TipTerakhir = tip;
         PendapatanHariIni += bayar;
         TipHariIni += tip;
         DilayaniHariIni++;
         UbahUang(bayar + tip);
         return bayar + tip;
+    }
+
+    static int Bulat500(float x) => Mathf.Max(0, Mathf.RoundToInt(x / 500f) * 500);
+
+    // Tip ala Indonesia: tidak selalu ada. Kalau ada, besarnya kembalian dari pecahan Rp 5.000 berikutnya,
+    // atau receh Rp 2.000 kalau harganya sudah pas.
+    int MungkinTip(int bayar, float peluang)
+    {
+        if (KetenanganTracker.Instance != null && KetenanganTracker.Instance.Tingkat == TingkatKetenangan.Tenang)
+            peluang += bonusPeluangTenang;
+        if (Random.value >= Mathf.Clamp01(peluang)) return 0;
+
+        int k = Mathf.Max(1000, kelipatanBayar);
+        int kembalian = (k - bayar % k) % k;
+        int tip = kembalian >= 1000 ? kembalian : tipReceh;
+        return Mathf.Clamp(tip, 0, tipMaksimal);
     }
 
     // Pelanggan pergi karena menunggu terlalu lama.

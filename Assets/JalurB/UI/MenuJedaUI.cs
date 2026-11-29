@@ -64,9 +64,10 @@ public class MenuJedaUI : MonoBehaviour
 
         if (tombolUlang != null)
         {
-            tombolUlang.interactable = DayManager.Instance.BisaUlangiHari;
+            bool bisa = DayManager.Instance != null && DayManager.Instance.BisaUlangiHari;
+            tombolUlang.interactable = bisa;
             var label = tombolUlang.transform.Find("Label")?.GetComponent<TMP_Text>();
-            if (label != null) label.text = DayManager.Instance.BisaUlangiHari ? "Ulangi Hari" : "Ulangi Hari (saat shift)";
+            if (label != null) label.text = bisa ? "Ulangi Hari" : "Ulangi Hari (saat shift)";
         }
     }
 

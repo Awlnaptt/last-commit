@@ -67,7 +67,7 @@ public class DialogueManager : MonoBehaviour
     float sisaUcapan;
 
     // --- tata letak ---
-    const float GESER_POTRET = 240f;
+    float geserPotret = 240f;   // diatur GayaUI.TataDialog
     float xNamaAwal, xIsiAwal, lebarIsiAwal;
     bool tataSiap;
 
@@ -97,7 +97,8 @@ public class DialogueManager : MonoBehaviour
         if (potret == null) potret = panel.Find("Potret")?.GetComponent<Image>();
         if (potret == null) potret = BuatPotret(panel);
 
-        if (teksNama != null) teksNama.fontStyle |= FontStyles.Bold;
+        // Tampilan kotak dialog (ukuran, warna, font) dari gaya UI bersama.
+        geserPotret = GayaUI.TataDialog(panel, potret, teksNama, teksIsi, teksLanjut);
 
         if (teksNama != null && teksIsi != null)
         {
@@ -332,7 +333,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         if (!tataSiap) return;
-        float geser = ada ? GESER_POTRET : 0f;
+        float geser = ada ? geserPotret : 0f;
         var rn = teksNama.rectTransform;
         var ri = teksIsi.rectTransform;
         rn.anchoredPosition = new Vector2(xNamaAwal + geser, rn.anchoredPosition.y);

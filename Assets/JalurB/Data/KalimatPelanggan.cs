@@ -11,6 +11,8 @@ public class KalimatPelanggan : ScriptableObject
     public string[] mahal = { "{menu}... kok mahal banget, ya?", "Hmm, {menu} segini? Mahal juga.", "Harganya naik? Ya sudah, {menu} satu." };
     public string[] mulaiBosan = { "Masih lama, ya?", "Hmm...", "Agak buru-buru nih." };
     public string[] puas = { "Enak banget!", "Wah, mantap.", "Besok balik lagi!" };
+    [Tooltip("Dipakai saat pelanggan memberi tip (kembalian tidak diambil)")]
+    public string[] tip = { "Kembaliannya ambil aja, Kak.", "Simpan kembaliannya, ya. Enak kopinya!", "Buat Kakak aja kembaliannya." };
     public string[] biasa = { "Makasih, Kak.", "Oke, makasih." };
     public string[] kecewa = { "Kok pahit...", "Hmm, beda dari biasanya." };
     public string[] pergi = { "Kelamaan, ah.", "Nggak jadi deh." };

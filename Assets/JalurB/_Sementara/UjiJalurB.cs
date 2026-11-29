@@ -21,6 +21,8 @@ public class UjiJalurB : MonoBehaviour
 
     void Update()
     {
+        // Manager belum siap (misalnya Play ditekan saat Unity masih memuat skrip): jangan lempar error tiap frame.
+        if (DayManager.Instance == null || DialogueManager.Instance == null || OrderManager.Instance == null) return;
         if (UIStatus.AdaLayarTerbuka && !PapanHarga.Terbuka)
         {
             HUDUI.SetPetunjuk("");

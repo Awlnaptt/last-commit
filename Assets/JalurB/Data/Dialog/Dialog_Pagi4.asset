@@ -15,6 +15,6 @@ MonoBehaviour:
   baris:
   - pembicara: Aku
     potret: {fileID: 0}
-    isi: Ada notifikasi di laptop lama. Sudah lama tidak kubuka.
+    isi: Laptop lama berbunyi lagi. Email susulan dari perusahaan itu.
   pilihan: []
   ketenanganSaatSelesai: 0

@@ -149,6 +149,7 @@ public class LaluLintasLuar : MonoBehaviour
 
     void BuatMobil()
     {
+        if (meshMobil == null || bahanBodiMobil == null) { SiapkanAset(); if (bahanBodiMobil == null) return; }
         int lajur = Random.Range(0, lajurJalan.Length);
         float arah = lajur == 0 ? 1f : -1f;   // lajur dekat ke kanan, lajur jauh ke kiri
         var go = new GameObject("Mobil", typeof(MeshFilter), typeof(MeshRenderer));
@@ -166,7 +167,9 @@ public class LaluLintasLuar : MonoBehaviour
 
     static void SiapkanAset()
     {
-        if (meshPayung != null) return;
+        // Semua aset dicek, bukan hanya mesh payung: kalau pembuatan sebelumnya terhenti di tengah,
+        // bahan mobil bisa masih kosong dan tiap mobil baru melempar NullReferenceException.
+        if (meshPayung != null && meshMobil != null && bahanBodiMobil != null && bahanLampuBelakang != null) return;
 
         // Payung terbuka: kanopi kerucut rendah (8 sisi, seperti payung sungguhan) + tangkai.
         var b = new PembangunMesh(2);

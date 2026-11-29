@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   namaTampil: Ibu
   peran: Keluarga
-  karakter: {fileID: 11400000, guid: 7195e0aab1bafb345b1bf74c056d6b6e, type: 2}
+  karakter: {fileID: 11400000, guid: 030db20e743f44d7a0b8acd1a79fa9cb, type: 2}
   hariMuncul: 5
   dialog: {fileID: 11400000, guid: 782ebf20a23090940b9c2d376faef542, type: 2}
   sapaan:
