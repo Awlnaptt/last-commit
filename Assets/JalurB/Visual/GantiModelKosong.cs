@@ -17,32 +17,80 @@ public static class GantiModelKosong
         if (TempelGambar(kedai, "Poster_Selatan", "T_Poster_Nusantara")) laporan.Add("Poster_Selatan: gambar \"Biji Kopi Nusantara\"");
         if (TempelGambar(kedai, "Keset", "T_Keset")) laporan.Add("Keset: tulisan \"Selamat Datang\"");
         GantiTumpukanBuku(kedai, laporan);
+        GantiKipas(kedai, laporan);
+    }
+
+    // Kipas Kenney satu mesh utuh: kalau diputar, batang dan dudukannya ikut berputar (dan bergeser,
+    // karena porosnya di tengah kotak pembatas, bukan di batang). Diganti kipas kode yang dipisah:
+    // dudukan + batang + rumah motor DIAM, hanya anak "Baling" yang berputar di porosnya sendiri.
+    static void GantiKipas(Transform kedai, List<string> laporan)
+    {
+        foreach (var putar in kedai.GetComponentsInChildren<Berputar>(true))
+        {
+            var t = putar.transform;
+            if (t.GetComponent<BalingKipas>() != null || t.Find("KipasKode") != null) continue;
+            if (!Ukur(t, out var b)) continue;
+
+            float laju = putar.derajatPerDetik;
+            putar.enabled = false;
+            t.localRotation = Quaternion.identity;
+            MatikanTampilan(t);
+
+            var kipas = new GameObject("KipasKode");
+            kipas.transform.SetParent(t, false);
+            kipas.transform.SetPositionAndRotation(new Vector3(b.center.x, b.max.y, b.center.z), Quaternion.identity);
+            kipas.transform.localScale = new Vector3(1f / t.lossyScale.x, 1f / t.lossyScale.y, 1f / t.lossyScale.z);
+            var badan = kipas.AddComponent<KipasLangit>();
+            badan.BangunUlang();
+
+            var baling = new GameObject("Baling");
+            baling.transform.SetParent(kipas.transform, false);
+            baling.transform.localPosition = new Vector3(0f, badan.YBaling, 0f);
+            baling.AddComponent<BalingKipas>().BangunUlang();
+            baling.AddComponent<Berputar>().derajatPerDetik = laju;
+            laporan.Add($"{t.name}: kipas kode, hanya baling-baling yang berputar");
+        }
     }
 
     // Dinding utara/selatan sepanjang x -5..5 dan dinding barat/timur sepanjang z -4..4, tebal 0,1 m.
     // Akibatnya di keempat pojok luar ada lubang 0,1 x 0,1 m setinggi dinding. Ditambal tiang pojok.
+    // Celah di sudut ruangan dan di sambungan dinding-plafon.
+    // Dulu dinding hanya bersentuhan tepat di tepinya (x = 5,0 / z = 4,0 / y = 3,0), jadi di beberapa sudut
+    // pandang terlihat retakan tipis dan cahaya bocor. Tiang pojok menutup sebagian, tapi menimbulkan
+    // garis terang di sudut. Sekarang dinding, plafon, dan lantai dibuat SALING MENUMPUK 10 cm:
+    // dinding barat/timur sepanjang 8,2 m, dinding utara/selatan sampai x = +-5,1, semua dinding naik
+    // sampai 3,1 m (masuk ke plafon), plafon dan lantai 10,2 x 8,2 m. Tiang pojok lama disembunyikan.
+    static readonly (string nama, Vector3 pos, Vector3 skala)[] DINDING =
+    {
+        ("Dinding_Barat",             new Vector3(-5.05f, 1.55f,  0f),     new Vector3(0.1f, 3.1f, 8.2f)),
+        ("Dinding_Timur",             new Vector3( 5.05f, 1.55f,  0f),     new Vector3(0.1f, 3.1f, 8.2f)),
+        ("Dinding_Utara_Kiri",        new Vector3(-4.65f, 1.55f,  4.05f),  new Vector3(0.9f, 3.1f, 0.1f)),
+        ("Dinding_Utara_Kanan",       new Vector3( 3.45f, 1.55f,  4.05f),  new Vector3(3.3f, 3.1f, 0.1f)),
+        ("Dinding_Utara_Atas",        new Vector3(-1.2f,  2.8f,   4.05f),  new Vector3(6f,   0.5f, 0.1f)),
+        ("Dinding_Selatan_Kiri",      new Vector3(-4.65f, 1.55f, -4.05f),  new Vector3(0.9f, 3.1f, 0.1f)),
+        ("Dinding_Selatan_Kanan",     new Vector3( 1.15f, 1.55f, -4.05f),  new Vector3(7.9f, 3.1f, 0.1f)),
+        ("Dinding_Selatan_AtasPintu", new Vector3(-3.5f,  2.575f,-4.05f),  new Vector3(1.4f, 0.95f, 0.1f)),
+        ("Plafon",                    new Vector3( 0f,    3.05f,  0f),     new Vector3(10.2f, 0.1f, 8.2f)),
+        ("Lantai",                    new Vector3( 0f,   -0.05f,  0f),     new Vector3(10.2f, 0.1f, 8.2f)),
+    };
+
     static void TambalSudut(Transform kedai, List<string> laporan)
     {
-        var struktur = Cari(kedai, "Struktur");
-        var contoh = Cari(kedai, "Dinding_Barat");
-        if (struktur == null || contoh == null) return;
-        var bahan = contoh.GetComponent<Renderer>() != null ? contoh.GetComponent<Renderer>().sharedMaterial : null;
-
         int n = 0;
-        foreach (var sx in new[] { -1f, 1f })
-        foreach (var sz in new[] { -1f, 1f })
+        foreach (var (nama, pos, skala) in DINDING)
         {
-            string nama = $"TiangSudut_{(sx < 0 ? "Barat" : "Timur")}{(sz < 0 ? "Selatan" : "Utara")}";
-            if (Cari(kedai, nama) != null) continue;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = nama;
-            go.transform.SetParent(struktur, false);
-            go.transform.position = new Vector3(5.05f * sx, 1.5f, 4.05f * sz);
-            go.transform.localScale = new Vector3(0.12f, 3.2f, 0.12f);
-            if (bahan != null) go.GetComponent<Renderer>().sharedMaterial = bahan;
+            var t = Cari(kedai, nama);
+            if (t == null) continue;
+            var induk = t.parent != null ? t.parent.lossyScale : Vector3.one;
+            var lokal = new Vector3(skala.x / induk.x, skala.y / induk.y, skala.z / induk.z);
+            if ((t.position - pos).sqrMagnitude < 1e-6f && (t.localScale - lokal).sqrMagnitude < 1e-6f) continue;
+            t.position = pos;
+            t.localScale = lokal;
             n++;
         }
-        if (n > 0) laporan.Add($"{n} tiang pojok menambal lubang di sudut dinding");
+        foreach (var t in kedai.GetComponentsInChildren<Transform>(true))
+            if (t.name.StartsWith("TiangSudut_") && t.gameObject.activeSelf) t.gameObject.SetActive(false);
+        if (n > 0) laporan.Add($"{n} dinding/plafon/lantai dipanjangkan supaya sudut tidak bercelah");
     }
 
     // Rak Kenney (RakBuku, juga "bookcase..." dari upgrade) kosong: diganti rak berisi buku.

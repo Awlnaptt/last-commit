@@ -16,7 +16,8 @@ public static class PotretKarakter
 
         Sprite hasil = null;
         var r = k.model != null ? k.model.GetComponentInChildren<Renderer>(true) : null;
-        var tex = r != null && r.sharedMaterial != null ? r.sharedMaterial.mainTexture as Texture2D : null;
+        var tex = k.tekstur != null ? k.tekstur
+                : r != null && r.sharedMaterial != null ? r.sharedMaterial.mainTexture as Texture2D : null;
         if (tex != null)
         {
             float w = tex.width, h = tex.height;

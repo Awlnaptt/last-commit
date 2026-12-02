@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Menu_Espresso
   m_EditorClassIdentifier: 
   namaTampil: Espresso
-  hargaDasar: 15000
-  hargaWajarMaks: 20000
+  hargaDasar: 18000
+  hargaWajarMaks: 24000
   hariTersedia: 1
   polaRitme: {fileID: 0}

@@ -78,8 +78,12 @@ public class PelangganUmum : MonoBehaviour
         {
             switch (reaksi)
             {
-                case ReaksiPelanggan.Puas:   isi = KalimatPelanggan.Acak(kalimat.puas); break;
-                case ReaksiPelanggan.Biasa:  isi = KalimatPelanggan.Acak(kalimat.biasa); break;
+                case ReaksiPelanggan.Puas:
+                case ReaksiPelanggan.Biasa:
+                    bool beriTip = EconomyManager.Instance != null && EconomyManager.Instance.TipTerakhir > 0 &&
+                                   kalimat.tip != null && kalimat.tip.Length > 0;
+                    isi = KalimatPelanggan.Acak(beriTip ? kalimat.tip : reaksi == ReaksiPelanggan.Puas ? kalimat.puas : kalimat.biasa);
+                    break;
                 case ReaksiPelanggan.Kecewa: isi = KalimatPelanggan.Acak(kalimat.kecewa); break;
                 case ReaksiPelanggan.Pergi:  isi = KalimatPelanggan.Acak(kalimat.pergi); break;
             }

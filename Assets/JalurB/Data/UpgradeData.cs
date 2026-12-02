@@ -17,7 +17,7 @@ public class UpgradeData : ScriptableObject
 
     [Header("Efek ekonomi")]
     public float tambahPengaliHarga = 0f; // 0.2 = harga jual +20%
-    public float tambahPersenTip = 0f;    // 0.05 = tip +5 poin persen
+    public float tambahPersenTip = 0f;    // 0.05 = peluang pelanggan memberi tip +5 poin persen
     public int tambahKapasitas = 0;       // pelanggan yang boleh antre
 
     [Tooltip("0.15 = pelanggan datang 15% lebih sering (jeda antarpelanggan lebih pendek)")]

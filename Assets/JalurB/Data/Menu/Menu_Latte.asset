@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Menu_Latte
   m_EditorClassIdentifier: 
   namaTampil: Latte
-  hargaDasar: 22000
-  hargaWajarMaks: 28000
+  hargaDasar: 25000
+  hargaWajarMaks: 32000
   hariTersedia: 1
   polaRitme: {fileID: 0}

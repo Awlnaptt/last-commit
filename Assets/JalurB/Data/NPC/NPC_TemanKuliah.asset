@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   namaTampil: Dimas
   peran: Teman kuliah
-  karakter: {fileID: 11400000, guid: bcf5b18018b833a4f825e1912414fbe5, type: 2}
+  karakter: {fileID: 11400000, guid: a01cfa96ac544b18b4a8cef8944b6f04, type: 2}
   hariMuncul: 3
   dialog: {fileID: 11400000, guid: 46a12a60a9189b547b4705abcb83be12, type: 2}
   sapaan:

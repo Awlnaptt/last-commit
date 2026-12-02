@@ -127,7 +127,9 @@ public class DayManager : MonoBehaviour
 
         KunciKursor(true);
         GantiFase(FaseHari.Pagi);
-        DialogueManager.Instance.Mulai(Ambil(monologPagi, hari), _ => OnMonologPagiSelesai?.Invoke(hari), Batin);
+        // Hari 1: monolog pagi menunggu intro sinematik selesai (langsung kalau tidak ada intro).
+        IntroSinematik.SetelahSelesai(() =>
+            DialogueManager.Instance.Mulai(Ambil(monologPagi, hari), _ => OnMonologPagiSelesai?.Invoke(hari), Batin));
     }
 
     // Dipanggil pintu (E) saat pagi.
@@ -225,12 +227,15 @@ public class DayManager : MonoBehaviour
         var ket = KetenanganTracker.Instance;
         var panel = layarRekap.transform.Find("Panel");
         int selisih = ket.Nilai - KetenanganAwalHari;
+        GayaUI.TataRekap(panel);
+        string kecil = $"<size=72%><color={GayaUI.Hex(GayaUI.PASIR)}>";
 
         Isi(panel, "Subjudul", "Hari " + HariIni);
-        Isi(panel, "Nilai_Pelanggandilayani", eco.DilayaniHariIni + (eco.KecewaHariIni > 0 ? $"  ({eco.KecewaHariIni} kecewa)" : ""));
+        Isi(panel, "Nilai_Pelanggandilayani", eco.DilayaniHariIni + (eco.KecewaHariIni > 0 ? $"  {kecil}({eco.KecewaHariIni} kecewa)</color></size>" : ""));
         Isi(panel, "Nilai_PesananPerfect", eco.PerfectHariIni.ToString());
-        Isi(panel, "Nilai_Pendapatan", EconomyManager.Rupiah(eco.PendapatanHariIni) + "  + tip " + EconomyManager.Rupiah(eco.TipHariIni));
-        Isi(panel, "Nilai_Ketenanganakhir", $"{ket.Nilai} / 100  ({(selisih >= 0 ? "+" : "")}{selisih})");
+        Isi(panel, "Nilai_Pendapatan", EconomyManager.Rupiah(eco.PendapatanHariIni) + $"  {kecil}+ tip {EconomyManager.Rupiah(eco.TipHariIni)}</color></size>");
+        string warnaSelisih = GayaUI.Hex(selisih >= 0 ? GayaUI.HIJAU : GayaUI.MERAH);
+        Isi(panel, "Nilai_Ketenanganakhir", $"{ket.Nilai} / 100  <size=72%><color={warnaSelisih}>({(selisih >= 0 ? "+" : "")}{selisih})</color></size>");
         Isi(panel, "TombolLanjut/Label", HariIni < totalHari ? "Lanjut ke Hari " + (HariIni + 1) : "Lihat Akhir Cerita");
 
         KunciKursor(false);

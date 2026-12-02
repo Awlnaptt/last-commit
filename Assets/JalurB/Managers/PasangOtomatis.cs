@@ -5,9 +5,11 @@ using UnityEngine.SceneManagement;
 // supaya fitur tetap jalan walaupun menu editornya belum dijalankan / belum disimpan.
 //   - PapanHarga di objek PapanMenu (plus collider supaya bisa ditekan E)
 //   - MenuJedaUI di JalurB_Managers
-//   - SiklusCahaya (pagi -> malam) di JalurB_Managers
+//   - MenuUtama (layar judul sebelum intro), SiklusCahaya (pagi -> malam), IntroSinematik, PenandaTugas (tanda "!" laptop / papan menu),
+//     dan PintasDemo (K = akhiri shift, hanya Editor / Development Build) di JalurB_Managers
 //   - Paket atmosfer (PasangAtmosfer): cuaca harian, post-processing, uap kopi, kota luar jendela,
 //     foto wisuda, dan catatan Ibu
+//   - GayaUI.Perbaiki: gaya UI bersama untuk semua layar di Kanvas_UI
 // Kalau komponennya sudah ada di scene, tidak ada yang diubah.
 public static class PasangOtomatis
 {
@@ -26,8 +28,17 @@ public static class PasangOtomatis
             managers.AddComponent<MenuJedaUI>();
         if (managers != null && managers.GetComponent<SiklusCahaya>() == null)
             managers.AddComponent<SiklusCahaya>();
+        if (managers != null && managers.GetComponent<IntroSinematik>() == null)
+            managers.AddComponent<IntroSinematik>();
+        if (managers != null && managers.GetComponent<MenuUtama>() == null)
+            managers.AddComponent<MenuUtama>();
+        if (managers != null && managers.GetComponent<PenandaTugas>() == null)
+            managers.AddComponent<PenandaTugas>();
+        if (managers != null && managers.GetComponent<PintasDemo>() == null)
+            managers.AddComponent<PintasDemo>();
 
         PasangAtmosfer.Pastikan();
+        GayaUI.Perbaiki(GameObject.Find("Kanvas_UI"));   // panel tidak lagi tertutup garis tepi, font seragam
 
         var kedai = GameObject.Find("Kedai");
         if (kedai == null) return;

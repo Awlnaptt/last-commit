@@ -50,17 +50,18 @@ public static class PasangJalurB
             Dialog("Pagi1", 0, null,
                 (AKU, "Seminggu lalu aku wisuda. Pagi ini aku membuka kedai sendiri."),
                 (AKU, "Ponsel bergetar. Pesan dari Ibu: \"Jangan lupa makan, Nak.\""),
+                (AKU, "Email tawaran kerja itu masih ada di laptop lama. Belum kubalas."),
                 (AKU, "Tab untuk melihat upgrade. Kalau sudah siap, buka pintu dengan E.")),
             Dialog("Pagi2", 0, null, (AKU, "Hari kedua. Semoga ada yang kembali lagi hari ini.")),
             Dialog("Pagi3", 0, null, (AKU, "Hujan deras dari subuh. Orang-orang butuh tempat berteduh.")),
-            Dialog("Pagi4", 0, null, (AKU, "Ada notifikasi di laptop lama. Sudah lama tidak kubuka.")),
+            Dialog("Pagi4", 0, null, (AKU, "Laptop lama berbunyi lagi. Email susulan dari perusahaan itu.")),
             Dialog("Pagi5", 0, null, (AKU, "Hari terakhir sebelum aku harus menjawab email itu.")),
         };
         var malam = new[]
         {
             Dialog("Malam1", 0, null, (AKU, "Sepi. Tapi untuk pertama kalinya, capeknya terasa milikku sendiri.")),
             Dialog("Malam2", 0, null, (AKU, "Kalau kakak tingkat saja menyesal, apa aku akan menyesal juga?")),
-            Dialog("Malam3", 0, null, (AKU, "Dia burnout di pekerjaan yang dulu aku tolak.")),
+            Dialog("Malam3", 0, null, (AKU, "Dia burnout di pekerjaan seperti yang sekarang ditawarkan padaku.")),
             Dialog("Malam4", 0, null, (AKU, "{gaji} sebulan. Angka itu terus muncul di kepala.")),
             Dialog("Malam5", 0, null, (AKU, "Sudah lima hari. Saatnya menghitung.")),
         };
@@ -83,7 +84,9 @@ public static class PasangJalurB
         var laptopSebelum = Dialog("Laptop_Sebelum", 0, null, (AKU, "Laptop lama. Isinya repositori yang tidak pernah kuselesaikan."));
         var laptopEmail = Dialog("Laptop_Email", 0, null,
             ("Email", "Selamat, kami menawarkan posisi Software Engineer dengan gaji {gaji} per bulan."),
-            (AKU, "Kalau dihitung, kedai ini baru menghasilkan sekitar {proyeksi} sebulan."));
+            ("Email", "Mohon berikan jawaban dalam lima hari."),
+            (AKU, "Lima hari. Sambil menimbang, kedai ini tetap harus buka."));
+        // Email susulan HR (hari 4) ditulis di komponen LaptopLama (isiPengingat), bukan aset.
 
         // ---------- 2. Managers ----------
         var lama = GameObject.Find("JalurB_Managers");

@@ -48,8 +48,13 @@ public class TransisiHari : MonoBehaviour
         switch (keadaan)
         {
             case Keadaan.Tahan:
+                // Selama intro sinematik layar ini disembunyikan (kalau tidak, menutupi gambar intro)
+                // dan waktu tahannya belum dihitung.
+                if (IntroSinematik.Berjalan) { grup.alpha = 0f; waktu = 0f; break; }
+                grup.alpha = 1f;
                 waktu += Time.deltaTime;
-                bool monologSelesai = DialogueManager.Instance == null || !DialogueManager.Instance.IsActive;
+                bool monologSelesai = !IntroSinematik.Berjalan &&
+                                      (DialogueManager.Instance == null || !DialogueManager.Instance.IsActive);
                 if ((waktu >= minTahan && monologSelesai) || waktu >= maksTahan) { keadaan = Keadaan.Pudar; waktu = 0f; }
                 break;
 
@@ -115,7 +120,6 @@ public class TransisiHari : MonoBehaviour
         hitam.GetComponent<Image>().raycastTarget = false;
 
         judul = Teks(go.transform, "Judul", 150f, new Vector2(0f, 90f), new Color(0.96f, 0.90f, 0.80f));
-        judul.fontStyle = FontStyles.Bold;
         judul.characterSpacing = 6f;
         sub = Teks(go.transform, "Tema", 54f, new Vector2(0f, -30f), new Color(0.79f, 0.72f, 0.61f));
 
@@ -125,7 +129,7 @@ public class TransisiHari : MonoBehaviour
         rg.anchorMin = rg.anchorMax = new Vector2(0.5f, 0.62f);
         rg.sizeDelta = new Vector2(420f, 4f);
         rg.anchoredPosition = new Vector2(0f, 22f);
-        garis.GetComponent<Image>().color = new Color(0.79f, 0.72f, 0.61f, 0.8f);
+        garis.GetComponent<Image>().color = GayaUI.EMAS;
         garis.GetComponent<Image>().raycastTarget = false;
     }
 
@@ -138,6 +142,8 @@ public class TransisiHari : MonoBehaviour
         rt.sizeDelta = new Vector2(1400f, ukuran * 1.4f);
         rt.anchoredPosition = posisi;
         var t = go.AddComponent<TextMeshProUGUI>();
+        var font = ukuran >= 100f ? GayaUI.FontJudul : GayaUI.FontIsi;   // judul hari tebal, tema biasa
+        if (font != null) t.font = font;
         t.fontSize = ukuran;
         t.alignment = TextAlignmentOptions.Center;
         t.color = warna;

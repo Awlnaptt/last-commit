@@ -17,8 +17,11 @@ MonoBehaviour:
     potret: {fileID: 0}
     isi: Selamat, kami menawarkan posisi Software Engineer dengan gaji {gaji} per
       bulan.
+  - pembicara: Email
+    potret: {fileID: 0}
+    isi: Mohon berikan jawaban dalam lima hari.
   - pembicara: Aku
     potret: {fileID: 0}
-    isi: Kalau dihitung, kedai ini baru menghasilkan sekitar {proyeksi} sebulan.
+    isi: Lima hari. Sambil menimbang, kedai ini tetap harus buka.
   pilihan: []
   ketenanganSaatSelesai: 0

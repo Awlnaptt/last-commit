@@ -21,6 +21,8 @@ public class UjiJalurB : MonoBehaviour
 
     void Update()
     {
+        // Manager belum siap (misalnya Play ditekan saat Unity masih memuat skrip): jangan lempar error tiap frame.
+        if (DayManager.Instance == null || DialogueManager.Instance == null || OrderManager.Instance == null) return;
         if (UIStatus.AdaLayarTerbuka && !PapanHarga.Terbuka)
         {
             HUDUI.SetPetunjuk("");
@@ -57,6 +59,11 @@ public class UjiJalurB : MonoBehaviour
             {
                 petunjuk = target.Petunjuk;
                 if (Tekan(0)) target.Interaksi();
+            }
+            else if (DiMesinKopi(hit.transform) && DayManager.Instance.Fase == FaseHari.Shift &&
+                     !AreaBarista.DiBalikCounter(cam.transform.position))
+            {
+                petunjuk = "Seduh dari balik counter";   // barista melayani dari sisi dinding, bukan dari antrean
             }
             else if (DiMesinKopi(hit.transform) && DayManager.Instance.Fase == FaseHari.Shift)
             {

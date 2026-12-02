@@ -21,6 +21,8 @@ MonoBehaviour:
   tambahPengaliHarga: 0
   tambahPersenTip: 0.05
   tambahKapasitas: 0
+  kurangiJedaPelanggan: 0
+  hangatkanLampu: 0
   ketenanganHarian: 1
-  nyalakanObjek: 
+  nyalakanObjek: Visual_MusikAkustik
   matikanObjek: 

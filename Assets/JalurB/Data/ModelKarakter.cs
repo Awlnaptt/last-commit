@@ -7,6 +7,10 @@ public class ModelKarakter : ScriptableObject
 {
     public GameObject model;
 
+    [Tooltip("Kosong = tekstur asli FBX. Isi untuk memberi 'baju dan wajah' lain pada model yang sama " +
+             "(contoh: Karakter_Ibu memakai model character-i dengan tekstur T_Karakter_Ibu).")]
+    public Texture2D tekstur;
+
     [Tooltip("Tinggi karakter di game (meter). Isi 0 untuk memakai ukuran asli FBX. " +
              "Bisa beda per karakter (mis. Ibu sedikit lebih pendek).")]
     public float tinggi = 1.7f;

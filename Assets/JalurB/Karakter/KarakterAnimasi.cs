@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -20,6 +21,7 @@ public class KarakterAnimasi : MonoBehaviour
     {
         var go = Instantiate(k.model, posisi, rotasi, induk);
         go.name = "Model_" + k.name;
+        if (k.tekstur != null) PakaiTekstur(go, k.tekstur);
 
         // Skalakan ke tinggi yang diminta di aset karakter (0 = ukuran asli FBX).
         if (k.tinggi > 0f && Ukur(go, out Bounds awal) && awal.size.y > 0.01f)
@@ -32,6 +34,31 @@ public class KarakterAnimasi : MonoBehaviour
         var a = go.AddComponent<KarakterAnimasi>();
         a.Karakter = k;
         return a;
+    }
+
+    // Tekstur pengganti: material model disalin sekali per (material, tekstur), lalu dipakai bersama.
+    static readonly Dictionary<(Material, Texture), Material> salinan = new Dictionary<(Material, Texture), Material>();
+
+    static void PakaiTekstur(GameObject go, Texture tekstur)
+    {
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            var bahan = r.sharedMaterials;
+            for (int i = 0; i < bahan.Length; i++)
+            {
+                var asal = bahan[i];
+                if (asal == null) continue;
+                if (!salinan.TryGetValue((asal, tekstur), out var baru) || baru == null)
+                {
+                    baru = new Material(asal) { name = asal.name + "_" + tekstur.name };
+                    if (baru.HasProperty("_BaseMap")) baru.SetTexture("_BaseMap", tekstur);
+                    baru.mainTexture = tekstur;
+                    salinan[(asal, tekstur)] = baru;
+                }
+                bahan[i] = baru;
+            }
+            r.sharedMaterials = bahan;
+        }
     }
 
     static bool Ukur(GameObject go, out Bounds b)
