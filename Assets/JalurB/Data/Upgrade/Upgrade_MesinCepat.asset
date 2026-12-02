@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_MesinCepat
   m_EditorClassIdentifier: 
   namaTampil: Mesin Cepat
-  deskripsi: Pola pendek dan mudah. Uang per pesanan tinggi, tip rendah.
+  deskripsi: Harga jual naik 25%, tapi pelanggan lebih jarang memberi tip.
   harga: 250000
   hariTersedia: 2
   grupCabang: Mesin
@@ -21,6 +21,8 @@ MonoBehaviour:
   tambahPengaliHarga: 0.25
   tambahPersenTip: -0.05
   tambahKapasitas: 0
+  kurangiJedaPelanggan: 0
+  hangatkanLampu: 0
   ketenanganHarian: 0
-  nyalakanObjek: 
+  nyalakanObjek: Visual_MesinCepat
   matikanObjek: 

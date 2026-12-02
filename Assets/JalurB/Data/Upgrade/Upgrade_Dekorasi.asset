@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Upgrade_Dekorasi
   m_EditorClassIdentifier: 
   namaTampil: Dekorasi dan Rak Buku
-  deskripsi: Ruangan lebih hidup.
+  deskripsi: Ruangan lebih hidup, pelanggan datang lebih sering.
   harga: 180000
   hariTersedia: 1
   grupCabang: 
@@ -21,6 +21,8 @@ MonoBehaviour:
   tambahPengaliHarga: 0
   tambahPersenTip: 0
   tambahKapasitas: 0
+  kurangiJedaPelanggan: 0.15
+  hangatkanLampu: 0
   ketenanganHarian: 0
-  nyalakanObjek: 
+  nyalakanObjek: Visual_Dekorasi
   matikanObjek: 

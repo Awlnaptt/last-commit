@@ -30,6 +30,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
     RectTransform daftar;
     TMP_Text teksDampak;
     readonly List<GameObject> barisAktif = new List<GameObject>();
+    int frameBuka = -1, frameTutup = -1;
     int barisPilih;   // baris yang dipilih dengan tombol panah
 
     public string Petunjuk => Terbuka ? "[E] Tutup papan harga" : "[E] Atur harga menu";
@@ -42,6 +43,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
     public void Interaksi()
     {
         if (!BisaDipakai) return;
+        if (!Terbuka && Time.frameCount == frameTutup) return;   // E yang barusan menutup papan jangan membukanya lagi
         if (Terbuka) Tutup();
         else Buka();
     }
@@ -160,6 +162,10 @@ public class PapanHarga : MonoBehaviour, IInteraktif
         if (Terbuka && DayManager.Instance.Fase != FaseHari.Pagi) { Tutup(); return; }
         if (!Terbuka) return;
 
+        // E menutup papan (Interactor tidak meneruskan E selama layar terbuka). Bukan di frame yang sama dengan
+        // E yang membukanya, supaya papan tidak langsung tertutup lagi.
+        if (Tekan(4) && Time.frameCount != frameBuka) { Tutup(); return; }
+
         // Keyboard: atas/bawah pilih menu, kiri/kanan ubah harga.
         var menu = OrderManager.Instance.MenuTersedia();
         if (menu.Count == 0) return;
@@ -171,7 +177,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
         if (pilihLama != barisPilih) Segarkan();
     }
 
-    // 0 atas, 1 bawah, 2 kiri / minus, 3 kanan / plus
+    // 0 atas, 1 bawah, 2 kiri / minus, 3 kanan / plus, 4 E
     static bool Tekan(int arah)
     {
 #if ENABLE_INPUT_SYSTEM
@@ -182,6 +188,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
             case 0: return k.upArrowKey.wasPressedThisFrame;
             case 1: return k.downArrowKey.wasPressedThisFrame;
             case 2: return k.leftArrowKey.wasPressedThisFrame || k.minusKey.wasPressedThisFrame || k.numpadMinusKey.wasPressedThisFrame;
+            case 4: return k.eKey.wasPressedThisFrame;
             default: return k.rightArrowKey.wasPressedThisFrame || k.equalsKey.wasPressedThisFrame || k.numpadPlusKey.wasPressedThisFrame;
         }
 #else
@@ -190,6 +197,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
             case 0: return Input.GetKeyDown(KeyCode.UpArrow);
             case 1: return Input.GetKeyDown(KeyCode.DownArrow);
             case 2: return Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus);
+            case 4: return Input.GetKeyDown(KeyCode.E);
             default: return Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus);
         }
 #endif
@@ -209,6 +217,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
         if (layar == null) return;
 
         Terbuka = true;
+        frameBuka = Time.frameCount;
         layar.SetActive(true);
         DayManager.KunciKursor(false);
         foreach (var m in OrderManager.Instance.MenuTersedia()) sudahDicek.Add(m);
@@ -217,6 +226,7 @@ public class PapanHarga : MonoBehaviour, IInteraktif
 
     void Tutup()
     {
+        frameTutup = Time.frameCount;
         Terbuka = false;
         if (layar != null) layar.SetActive(false);
         DayManager.KunciKursor(true);

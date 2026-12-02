@@ -78,6 +78,14 @@ public class HUDUI : MonoBehaviour
         SetPetunjuk("");
     }
 
+    static bool AdaUpgradeTerjangkau()
+    {
+        var um = UpgradeManager.Instance;
+        if (um == null || EconomyManager.Instance == null) return false;
+        foreach (var u in um.DaftarTersedia()) if (um.BisaBeli(u)) return true;
+        return false;
+    }
+
     public static void SetPetunjuk(string teks)
     {
         if (Instance == null) return;
@@ -120,6 +128,7 @@ public class HUDUI : MonoBehaviour
         kartuProyeksi = GayaUI.KotakPanel("KartuProyeksi", a, new Vector2(1f, 1f), new Vector2(-32f, -138f), new Vector2(360f, 44f), GayaUI.PANEL, 12).rectTransform;
         teksProyeksi = GayaUI.Teks("TeksProyeksi", kartuProyeksi, "", 19f, GayaUI.KRIM, false, TextAlignmentOptions.Center,
                                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(340f, 40f));
+        teksProyeksi.textWrappingMode = TextWrappingModes.NoWrap;   // satu baris; kartunya yang melebar
         kartuProyeksi.gameObject.SetActive(false);
 
         // Kiri bawah: Ketenangan
@@ -236,6 +245,7 @@ public class HUDUI : MonoBehaviour
             bool unggul = eco.KedaiMengalahkanGaji;
             teksProyeksi.text = $"Kedai <b>{EconomyManager.Rupiah(eco.ProyeksiBulanan)}</b>/bln  vs  gaji <b>{EconomyManager.Rupiah(eco.gajiTawaran)}</b>";
             teksProyeksi.color = unggul ? warnaTenang : warnaGelisah;
+            kartuProyeksi.sizeDelta = new Vector2(Mathf.Max(360f, teksProyeksi.preferredWidth + 36f), 44f);
         }
 
         PerbaruiKetenangan();
@@ -295,6 +305,8 @@ public class HUDUI : MonoBehaviour
                 info = $"<color={GayaUI.Hex(GayaUI.EMAS)}>!</color>  Ada email baru di laptop lama";
             else if (PapanHarga.AdaMenuBelumDicek)
                 info = $"<color={GayaUI.Hex(GayaUI.EMAS)}>!</color>  Cek harga di papan menu sebelum buka";
+            else if (AdaUpgradeTerjangkau())
+                info = $"<color={GayaUI.Hex(GayaUI.EMAS)}>!</color>  " + GayaUI.Tombol("Uang cukup untuk upgrade  [Tab]     [E] di pintu: buka kedai");
             else
                 info = GayaUI.Tombol("[Tab] Upgrade     [E] di pintu: buka kedai");
         }

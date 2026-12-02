@@ -40,6 +40,9 @@ public class UpgradeManager : MonoBehaviour
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
 
+        // Upgrade bercabang Mesin dan Musik ditunda: efeknya ke rhythm harus disepakati dulu dengan Jalur A (Rizki).
+        semuaUpgrade.RemoveAll(u => u != null && !string.IsNullOrEmpty(u.grupCabang));
+
         if (akarKedai == null)
         {
             var k = GameObject.Find("Kedai");

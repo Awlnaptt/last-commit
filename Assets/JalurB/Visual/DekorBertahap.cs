@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Dekor yang bertambah mengikuti hari, dan SETIAP tambahan setelah hari 1 dibeli dengan uang kedai.
+// Dekor yang bertambah mengikuti hari. Tambahan setelah hari 1 DIPILIH pemain, dibayar dengan uang kedai.
 //
 // Anak objek ini bernama "Hari1".."Hari5". Hari1 = perlengkapan dasar (gratis, selalu ada).
-// Tiap pagi, setelah monolog pagi selesai:
-//   1. Paket yang harinya sudah tiba dan belum terbeli dicoba dibeli (urut dari hari terkecil).
-//   2. Sisa uang setelah membeli harus >= cadangan modal bahan (lihat "Anggaran") -> uang berkurang, grup HariN menyala. Paket renovasi (hari tahap 2) juga
-//                     menyalakan objek Tahap2 (poster, tanaman besar, kursi bar, lampu gantung meja).
-//      Uang kurang -> paket ditunda, dicoba lagi besok pagi.
-//   3. Tokoh menjelaskan belanjanya lewat monolog "Aku (dalam hati)": apa yang dibeli, habis berapa, sisa berapa.
+// Tiap pagi, setelah monolog pagi selesai, paket tertua yang sudah tersedia dan belum dibeli ditawarkan:
+//   - Sisa uang setelah membeli harus >= cadangan modal bahan (lihat "Anggaran"), kalau tidak paket tidak ditawarkan.
+//   - Pemain memilih [1] Beli atau [2] Nanti saja. Beli -> uang berkurang, grup HariN menyala. Paket renovasi
+//     juga menyalakan objek Tahap2 (poster, tanaman besar, kursi bar, lampu gantung meja).
+//   - Nanti saja -> ditawarkan lagi besok pagi; uangnya bisa dipakai untuk upgrade di menu Tab.
+// Dulu paket dibeli otomatis; itu membuat pemain jarang memakai menu upgrade, jadi sekarang pemain yang memutuskan.
 //
 // Harga dan isi tiap paket bisa diubah di Inspector. Alasan posisi tiap benda: Assets/JalurB/DEKOR_TATA_LETAK.md
 public class DekorBertahap : MonoBehaviour
@@ -54,6 +54,9 @@ public class DekorBertahap : MonoBehaviour
     {
         Terapkan();
         Daftar();
+        // Upgrade "Dekorasi dan Rak Buku" tidak punya efek maupun visual; perannya digantikan paket dekor di sini.
+        if (UpgradeManager.Instance != null)
+            UpgradeManager.Instance.semuaUpgrade.RemoveAll(u => u != null && u.name == "Upgrade_Dekorasi");
     }
 
     void OnEnable() => Daftar();
@@ -71,28 +74,53 @@ public class DekorBertahap : MonoBehaviour
         sudahDaftar = true;
     }
 
-    // Dipanggil DayManager tiap pagi setelah monolog pagi selesai.
+    // Dipanggil DayManager tiap pagi setelah monolog pagi selesai: tawarkan satu paket, pemain yang memutuskan.
     void Belanja(int hari)
     {
         var eco = EconomyManager.Instance;
-        var beli = new List<Paket>();
-        var tunda = new List<Paket>();
-        int total = 0;
-
         int cadangan = Cadangan(eco);
 
-        // Paket yang lebih murah tetap dibeli walaupun paket yang lebih mahal harus ditunda.
+        Paket tawar = null, baruTerlalu = null;
         foreach (var p in paket)
         {
             if (p.hari > hari || terbeli.Contains(p.hari)) continue;
-            if (eco.Uang - p.biaya >= cadangan && eco.CobaBelanja(p.biaya)) { terbeli.Add(p.hari); beli.Add(p); total += p.biaya; }
-            else tunda.Add(p);
+            if (eco.Uang - p.biaya >= cadangan) { if (tawar == null || p.hari < tawar.hari) tawar = p; }
+            else if (p.hari == hari) baruTerlalu = p;
         }
-        if (beli.Count == 0 && tunda.Count == 0) return;
 
-        Terapkan();
-        var monolog = BuatMonolog(beli, tunda, total, eco.Uang, cadangan);
-        DialogueManager.Instance.Mulai(monolog, _ => Destroy(monolog), Batin);
+        var baris = new List<BarisDialog>();
+        void Kata(string isi) => baris.Add(new BarisDialog { pembicara = Batin.nama, isi = isi });
+        var data = ScriptableObject.CreateInstance<DialogueData>();
+
+        if (tawar == null)
+        {
+            // Hanya diingatkan di hari paketnya muncul, supaya tidak mengulang keluhan yang sama tiap pagi.
+            if (baruTerlalu == null) { Destroy(data); return; }
+            Kata($"Aku ingin membeli {baruTerlalu.barang} seharga {EconomyManager.Rupiah(baruTerlalu.biaya)}. " +
+                 $"Tapi uang kedai baru {EconomyManager.Rupiah(eco.Uang)}, dan {EconomyManager.Rupiah(cadangan)} harus kusisakan untuk kopi dan susu besok. Nanti saja.");
+            data.baris = baris.ToArray();
+            DialogueManager.Instance.Mulai(data, _ => Destroy(data), Batin);
+            return;
+        }
+
+        int sisa = eco.Uang - tawar.biaya;
+        Kata(tawar.renovasiTahap2
+            ? $"Uang kedai {EconomyManager.Rupiah(eco.Uang)}. Kedai bisa kurenovasi: {tawar.barang}. Biayanya {EconomyManager.Rupiah(tawar.biaya)}."
+            : $"Uang kedai {EconomyManager.Rupiah(eco.Uang)}. Aku bisa membeli {tawar.barang} seharga {EconomyManager.Rupiah(tawar.biaya)}.");
+        data.baris = baris.ToArray();
+        data.pilihan = new[]
+        {
+            new PilihanDialog { teks = "Beli sekarang (" + EconomyManager.Rupiah(tawar.biaya) + ")",
+                                balasan = "Oke, kubeli. Sisa uang kedai " + EconomyManager.Rupiah(sisa) + "." },
+            new PilihanDialog { teks = "Nanti saja",
+                                balasan = "Uangnya kusimpan dulu. Mungkin lebih baik untuk upgrade kedai [Tab]." },
+        };
+        var p0 = tawar;
+        DialogueManager.Instance.Mulai(data, pilih =>
+        {
+            if (pilih == 0 && EconomyManager.Instance.CobaBelanja(p0.biaya)) { terbeli.Add(p0.hari); Terapkan(); }
+            Destroy(data);
+        }, Batin);
     }
 
     // Nyalakan grup yang sudah dibeli; Hari1 selalu menyala.
@@ -106,31 +134,5 @@ public class DekorBertahap : MonoBehaviour
         foreach (var p in paket)
             if (p.renovasiTahap2 && terbeli.Contains(p.hari) && DayManager.Instance != null)
                 DayManager.Instance.AktifkanTahap2();
-    }
-
-    DialogueData BuatMonolog(List<Paket> beli, List<Paket> tunda, int total, int sisa, int cadangan)
-    {
-        var baris = new List<BarisDialog>();
-        void Kata(string isi) => baris.Add(new BarisDialog { pembicara = Batin.nama, isi = isi });
-
-        foreach (var p in beli)
-        {
-            if (p.renovasiTahap2) Kata($"Hari ini kedai kurenovasi: {p.barang}. Biayanya {EconomyManager.Rupiah(p.biaya)}.");
-            else Kata($"Tadi pagi aku belanja {p.barang}. Habis {EconomyManager.Rupiah(p.biaya)}.");
-        }
-        if (beli.Count > 0)
-            Kata(beli.Count > 1
-                ? $"Total {EconomyManager.Rupiah(total)}. Sisa uang kedai {EconomyManager.Rupiah(sisa)}."
-                : $"Sisa uang kedai {EconomyManager.Rupiah(sisa)}.");
-
-        // Kalimat tunda dibuat jelas "BELUM dibeli", supaya tidak terdengar seperti barangnya sudah datang.
-        foreach (var p in tunda)
-            Kata($"Rencananya hari ini aku beli {p.barang} seharga {EconomyManager.Rupiah(p.biaya)}. " +
-                 $"Tapi uang kedai baru {EconomyManager.Rupiah(sisa)}, dan {EconomyManager.Rupiah(cadangan)} harus kusisakan untuk belanja kopi dan susu besok. " +
-                 $"Kurang {EconomyManager.Rupiah(p.biaya + cadangan - sisa)} lagi. Belanjanya kutunda dulu, besok pagi kucoba lagi.");
-
-        var data = ScriptableObject.CreateInstance<DialogueData>();
-        data.baris = baris.ToArray();
-        return data;
     }
 }

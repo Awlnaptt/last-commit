@@ -127,11 +127,13 @@ public class IntroSinematik : MonoBehaviour
     TMP_Text teksCerita, teksJudul, teksSub;
     bool lewati;
 
-    void Start()
+    IEnumerator Start()
     {
-        if (!Berjalan) return;
+        if (!Berjalan) yield break;
+        yield return null;                              // beri MenuUtama satu frame untuk terbuka
+        while (MenuUtama.Terbuka) yield return null;    // intro mulai setelah pemain menekan Mulai
         kamera = Camera.main;
-        if (kamera == null) { Selesai(); return; }
+        if (kamera == null) { Selesai(); yield break; }
 
         Siapkan();
         StartCoroutine(Putar());
