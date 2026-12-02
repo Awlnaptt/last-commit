@@ -17,11 +17,9 @@ public class HitJudge : MonoBehaviour
     bool finished;
 
     float PW => perfectWindow
-    * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaPerfect : 1f)
-    * (DisruptionManager.Instance != null ? DisruptionManager.Instance.PengaliPerfect : 1f);
+        * (DisruptionManager.Instance != null ? DisruptionManager.Instance.PengaliPerfect : 1f);
 
     float GW => goodWindow
-        * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaGood : 1f)
         * (DisruptionManager.Instance != null ? DisruptionManager.Instance.PengaliGood : 1f);
 
     void Start()
@@ -79,6 +77,7 @@ public class HitJudge : MonoBehaviour
         n.judged = true;
         n.gameObject.SetActive(false);
         if (pop != null) pop.Show(result); else resultText.text = result;
+        if (SfxPlayer.Instance != null) SfxPlayer.Instance.Hit(result);
         if (score != null) score.Register(result);
         CheckFinished();
     }

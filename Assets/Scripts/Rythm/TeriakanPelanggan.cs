@@ -62,6 +62,7 @@ public class TeriakanPelanggan : MonoBehaviour
 
     void Muncul()
     {
+        if (SfxPlayer.Instance != null) SfxPlayer.Play(SfxPlayer.Instance.rewel);
         if (kalimat == null || kalimat.Length == 0) return;
 
         teks.text = kalimat[Random.Range(0, kalimat.Length)];

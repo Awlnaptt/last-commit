@@ -24,6 +24,7 @@ public class DisruptionManager : MonoBehaviour
     public float jendelaAkhir = 0.8f;
     public Vector2 durasi = new Vector2(15f, 30f);
     public float lamaPeringatan = 2.5f;
+    public bool padamSebelumnya;
 
     [Header("Efek")]
     [Range(0f, 1f)] public float gelapPadam = 0.82f;
@@ -128,6 +129,7 @@ public class DisruptionManager : MonoBehaviour
 
     void Peringatan(TipeGangguan t)
     {
+        if (SfxPlayer.Instance != null) SfxPlayer.Play(SfxPlayer.Instance.peringatan);
         if (peringatanText == null) return;
         peringatanText.text =
             t == TipeGangguan.ListrikPadam ? "Lampu berkedip... listrik mau padam!" :
@@ -188,6 +190,12 @@ public class DisruptionManager : MonoBehaviour
     void TerapkanEfek()
     {
         bool padam = Ada(TipeGangguan.ListrikPadam);
+        if (padam != padamSebelumnya)
+        {
+            if (SfxPlayer.Instance != null)
+                SfxPlayer.Play(padam ? SfxPlayer.Instance.listrikPadam : SfxPlayer.Instance.listrikNyala);
+            padamSebelumnya = padam;
+        }
         bool petir = Ada(TipeGangguan.Petir);
         bool lagiRhythm = rhythm != null && rhythm.IsRunning;
 
@@ -213,7 +221,7 @@ public class DisruptionManager : MonoBehaviour
                 timerKilat = Random.Range(2f, 4f);
                 kilatAlpha = 0.9f;
                 duckSisa = 0.6f;
-                if (gunturSource != null && gunturClip != null) gunturSource.PlayOneShot(gunturClip);
+                if (SfxPlayer.Instance != null) SfxPlayer.Play(SfxPlayer.Instance.guntur);
             }
         }
         kilatAlpha = Mathf.MoveTowards(kilatAlpha, 0f, Time.deltaTime * 3f);

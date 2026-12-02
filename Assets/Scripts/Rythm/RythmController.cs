@@ -23,6 +23,29 @@ public class RhythmController : MonoBehaviour
     public int repeats = 2;
     public float step = 1f;
 
+    [Header("Pengaruh upgrade ke rhythm")]
+    public PengaruhRhythm mesinCepat = new PengaruhRhythm { repeatsTambah = -1 };
+    public PengaruhRhythm mesinManual = new PengaruhRhythm { repeatsTambah = 1 };
+    public PengaruhRhythm musikCepat = new PengaruhRhythm { bpm = 120f };
+    public PengaruhRhythm musikAkustik = new PengaruhRhythm { bpm = 85f };
+
+    AudioClip laguDasar;
+    float offsetDasar;
+
+    PengaruhRhythm PilihanMesin()
+    {
+        if (UpgradeManager.Instance == null) return null;
+        string c = UpgradeManager.Instance.PilihanCabang("Mesin");
+        return c == "A" ? mesinCepat : c == "B" ? mesinManual : null;
+    }
+
+    PengaruhRhythm PilihanMusik()
+    {
+        if (UpgradeManager.Instance == null) return null;
+        string c = UpgradeManager.Instance.PilihanCabang("Musik");
+        return c == "A" ? musikCepat : c == "B" ? musikAkustik : null;
+    }
+
     [Header("Batas hasil (akurasi %)")]
     public float perfectThreshold = 85f;
     public float goodThreshold = 50f;
@@ -61,60 +84,82 @@ public class RhythmController : MonoBehaviour
         Pesanan p = OrderManager.Instance.MulaiRacik();
         if (p == null) return;
 
+        // Kembalikan ke lagu dasar dulu, lalu terapkan upgrade musik kalau ada
+        if (conductor.music != null) conductor.music.clip = laguDasar;
+        conductor.firstBeatOffset = offsetDasar;
+
         PatternData pola = p.menu.polaRitme as PatternData;
+
         if (pola == null)
         {
             PengaturanMenu s = CariPengaturan(p.menu.namaTampil);
+
             if (s != null && s.polaManual != null)
+            {
                 pola = s.polaManual;
-            else if (s != null)
-                pola = PatternGenerator.Generate(s.bpm, s.motifNotes, s.repeats, s.step, 4f,
-                           s.polaTetap ? PatternGenerator.StableSeed(s.namaMenu) : -1, s.variasi);
+            }
             else
-                pola = PatternGenerator.Generate(defaultBpm, motifNotes, repeats, step);
+            {
+                float bpm = (s != null && s.bpm > 0f) ? s.bpm : defaultBpm;
+                int motif = s != null ? Mathf.Max(2, s.motifNotes) : motifNotes;
+                int rep = s != null ? Mathf.Max(1, s.repeats) : repeats;
+                float stp = (s != null && s.step > 0f) ? s.step : step;
+                int seed = (s != null && s.polaTetap) ? PatternGenerator.StableSeed(s.namaMenu) : -1;
+                float variasi = s != null ? s.variasi : 0.25f;
+
+                PengaruhRhythm mesin = PilihanMesin();
+                PengaruhRhythm musik = PilihanMusik();
+
+                if (mesin != null)
+                {
+                    rep = Mathf.Max(1, rep + mesin.repeatsTambah);
+                    stp = Mathf.Max(0.25f, stp * mesin.stepKali);
+                }
+                if (musik != null)
+                {
+                    if (musik.bpm > 0f) bpm = musik.bpm;
+                    if (musik.lagu != null && conductor.music != null)
+                    {
+                        conductor.music.clip = musik.lagu;
+                        conductor.firstBeatOffset = musik.offset;
+                    }
+                }
+
+                pola = PatternGenerator.Generate(bpm, motif, rep, stp, 4f, seed, variasi);
+            }
         }
+
+        if (pola == null || pola.notes == null || pola.notes.Length == 0 || pola.bpm <= 0f)
+        {
+            Debug.LogWarning("Pola untuk " + p.menu.namaTampil + " tidak valid, memakai pola cadangan.");
+            pola = PatternGenerator.Generate(defaultBpm > 0f ? defaultBpm : 100f, 4, 2, 1f);
+        }
+
         spawner.pattern = pola;
+        Debug.Log("Menu: " + p.menu.namaTampil + " | note: " + pola.notes.Length + " | bpm: " + pola.bpm);
 
-        IsRunning = true;
-        finishing = false;
+        void Update()
+        {
+            if (IsRunning && !finishing && score.coffeeReady)
+                StartCoroutine(Finish());
+        }
 
-        foreach (var s in playerScripts) s.enabled = false;
+        IEnumerator Finish()
+        {
+            finishing = true;
+            yield return new WaitForSeconds(3f);
 
-        SetRhythmVisible(true);
-        if (orderLabel != null) orderLabel.text = "Meracik: " + p.menu.namaTampil;
+            conductor.Stop();
+            SetRhythmVisible(false);
+            foreach (var s in playerScripts) s.enabled = true;
 
+            HasilRacik hasil = HasilRacik.Miss;
+            if (score.lastAccuracy >= perfectThreshold) hasil = HasilRacik.Perfect;
+            else if (score.lastAccuracy >= goodThreshold) hasil = HasilRacik.Good;
 
-        Debug.Log("Rhythm mulai. Pola: " + spawner.pattern.name +
-          ", jumlah note: " + spawner.pattern.notes.Length +
-          ", bpm: " + spawner.pattern.bpm);
-        Debug.Log("Menu: " + p.menu.namaTampil + " | note: " + spawner.pattern.notes.Length +
-          " | polaRitme di aset: " + (p.menu.polaRitme != null ? p.menu.polaRitme.name : "kosong"));
-
-        score.ResetAll();
-        spawner.Begin();
-    }
-
-    void Update()
-    {
-        if (IsRunning && !finishing && score.coffeeReady)
-            StartCoroutine(Finish());
-    }
-
-    IEnumerator Finish()
-    {
-        finishing = true;
-        yield return new WaitForSeconds(3f);
-
-        conductor.Stop();
-        SetRhythmVisible(false);
-        foreach (var s in playerScripts) s.enabled = true;
-
-        HasilRacik hasil = HasilRacik.Miss;
-        if (score.lastAccuracy >= perfectThreshold) hasil = HasilRacik.Perfect;
-        else if (score.lastAccuracy >= goodThreshold) hasil = HasilRacik.Good;
-
-        score.coffeeReady = false;
-        OrderManager.Instance.SelesaiRacik(hasil);
-        IsRunning = false;
+            score.coffeeReady = false;
+            OrderManager.Instance.SelesaiRacik(hasil);
+            IsRunning = false;
+        }
     }
 }
