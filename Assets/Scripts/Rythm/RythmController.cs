@@ -4,6 +4,8 @@ using TMPro;
 
 public class RhythmController : MonoBehaviour
 {
+    public PengaturanMenu[] pengaturanMenu;
+
     [Header("Pemain")]
     public GameObject player;
 
@@ -15,6 +17,12 @@ public class RhythmController : MonoBehaviour
     public ScoreManager score;
     public TMP_Text orderLabel;       // opsional
 
+    [Header("Pola otomatis (jika menu tidak punya pola manual)")]
+    public float defaultBpm = 100f;
+    public int motifNotes = 4;
+    public int repeats = 2;
+    public float step = 1f;
+
     [Header("Batas hasil (akurasi %)")]
     public float perfectThreshold = 85f;
     public float goodThreshold = 50f;
@@ -24,10 +32,19 @@ public class RhythmController : MonoBehaviour
     MonoBehaviour[] playerScripts;
     bool finishing;
 
+
+
     void Start()
     {
         playerScripts = player.GetComponents<MonoBehaviour>();
         SetRhythmVisible(false);
+    }
+    PengaturanMenu CariPengaturan(string nama)
+    {
+        if (pengaturanMenu == null) return null;
+        foreach (var s in pengaturanMenu)
+            if (s != null && s.namaMenu == nama) return s;
+        return null;
     }
 
     void SetRhythmVisible(bool on)
@@ -36,6 +53,7 @@ public class RhythmController : MonoBehaviour
         rhythmCanvas.SetActive(on);
     }
 
+
     public void StartRhythm()
     {
         if (IsRunning) return;
@@ -43,8 +61,19 @@ public class RhythmController : MonoBehaviour
         Pesanan p = OrderManager.Instance.MulaiRacik();
         if (p == null) return;
 
-        var pola = p.menu.polaRitme as PatternData;
-        if (pola != null) spawner.pattern = pola;
+        PatternData pola = p.menu.polaRitme as PatternData;
+        if (pola == null)
+        {
+            PengaturanMenu s = CariPengaturan(p.menu.namaTampil);
+            if (s != null && s.polaManual != null)
+                pola = s.polaManual;
+            else if (s != null)
+                pola = PatternGenerator.Generate(s.bpm, s.motifNotes, s.repeats, s.step, 4f,
+                           s.polaTetap ? PatternGenerator.StableSeed(s.namaMenu) : -1, s.variasi);
+            else
+                pola = PatternGenerator.Generate(defaultBpm, motifNotes, repeats, step);
+        }
+        spawner.pattern = pola;
 
         IsRunning = true;
         finishing = false;
@@ -58,6 +87,8 @@ public class RhythmController : MonoBehaviour
         Debug.Log("Rhythm mulai. Pola: " + spawner.pattern.name +
           ", jumlah note: " + spawner.pattern.notes.Length +
           ", bpm: " + spawner.pattern.bpm);
+        Debug.Log("Menu: " + p.menu.namaTampil + " | note: " + spawner.pattern.notes.Length +
+          " | polaRitme di aset: " + (p.menu.polaRitme != null ? p.menu.polaRitme.name : "kosong"));
 
         score.ResetAll();
         spawner.Begin();

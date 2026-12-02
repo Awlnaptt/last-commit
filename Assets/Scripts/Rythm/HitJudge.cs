@@ -16,8 +16,13 @@ public class HitJudge : MonoBehaviour
     KeyCode[] keys = { KeyCode.D, KeyCode.F, KeyCode.J };
     bool finished;
 
-    float PW => perfectWindow * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaPerfect : 1f);
-    float GW => goodWindow * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaGood : 1f);
+    float PW => perfectWindow
+    * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaPerfect : 1f)
+    * (DisruptionManager.Instance != null ? DisruptionManager.Instance.PengaliPerfect : 1f);
+
+    float GW => goodWindow
+        * (KetenanganTracker.Instance != null ? KetenanganTracker.Instance.PengaliJendelaGood : 1f)
+        * (DisruptionManager.Instance != null ? DisruptionManager.Instance.PengaliGood : 1f);
 
     void Start()
     {
