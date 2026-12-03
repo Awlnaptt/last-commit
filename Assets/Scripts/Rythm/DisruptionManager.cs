@@ -101,7 +101,7 @@ public class DisruptionManager : MonoBehaviour
         var dm = DayManager.Instance;
         int hariIni = dm.HariIni;
 
-        int n = hariIni <= 1 ? 0 : hariIni == 2 ? 1 : hariIni == 3 ? Random.Range(1, 3) : 2;
+        int n = hariIni <= 1 ? 0 : hariIni == 2 ? 2 : hariIni == 3 ? Random.Range(2, 4) : 3;
         float total = dm.durasiShift;
         float a = jendelaMulai * total, b = jendelaAkhir * total;
         float seg = (b - a) / Mathf.Max(1, n);
