@@ -17,6 +17,10 @@ public class RhythmController : MonoBehaviour
     public ScoreManager score;
     public TMP_Text orderLabel;       // opsional
 
+    [Header("Jeda sebelum mulai")]
+    public float jedaMulai = 1.5f;
+    public TMP_Text teksHitungMundur; // opsional, taruh di dalam rhythmCanvas
+
     [Header("Pola otomatis (jika menu tidak punya pola manual)")]
     public float defaultBpm = 100f;
     public int motifNotes = 4;
@@ -26,11 +30,31 @@ public class RhythmController : MonoBehaviour
     [Header("Pengaruh upgrade ke rhythm")]
     public PengaruhRhythm mesinCepat = new PengaruhRhythm { repeatsTambah = -1 };
     public PengaruhRhythm mesinManual = new PengaruhRhythm { repeatsTambah = 1 };
-    public PengaruhRhythm musikCepat = new PengaruhRhythm { bpm = 120f };
-    public PengaruhRhythm musikAkustik = new PengaruhRhythm { bpm = 85f };
+    public PengaruhRhythm musikCepat = new PengaruhRhythm { bpm = 118f };
+    public PengaruhRhythm musikAkustik = new PengaruhRhythm { bpm = 76f };
+
+    [Header("Batas hasil (akurasi %)")]
+    public float perfectThreshold = 85f;
+    public float goodThreshold = 50f;
+
+    public bool IsRunning { get; private set; }
 
     AudioClip laguDasar;
     float offsetDasar;
+    MonoBehaviour[] playerScripts;
+    bool finishing;
+
+    void Start()
+    {
+        playerScripts = player.GetComponents<MonoBehaviour>();
+
+        // Simpan lagu dasar rhythm (palmwine-party 104) supaya bisa dikembalikan tiap racikan.
+        if (conductor.music != null) laguDasar = conductor.music.clip;
+        offsetDasar = conductor.firstBeatOffset;
+
+        if (teksHitungMundur != null) teksHitungMundur.text = "";
+        SetRhythmVisible(false);
+    }
 
     PengaruhRhythm PilihanMesin()
     {
@@ -46,22 +70,6 @@ public class RhythmController : MonoBehaviour
         return c == "A" ? musikCepat : c == "B" ? musikAkustik : null;
     }
 
-    [Header("Batas hasil (akurasi %)")]
-    public float perfectThreshold = 85f;
-    public float goodThreshold = 50f;
-
-    public bool IsRunning { get; private set; }
-
-    MonoBehaviour[] playerScripts;
-    bool finishing;
-
-
-
-    void Start()
-    {
-        playerScripts = player.GetComponents<MonoBehaviour>();
-        SetRhythmVisible(false);
-    }
     PengaturanMenu CariPengaturan(string nama)
     {
         if (pengaturanMenu == null) return null;
@@ -75,7 +83,6 @@ public class RhythmController : MonoBehaviour
         rhythmStage.SetActive(on);
         rhythmCanvas.SetActive(on);
     }
-
 
     public void StartRhythm()
     {
@@ -138,28 +145,51 @@ public class RhythmController : MonoBehaviour
         spawner.pattern = pola;
         Debug.Log("Menu: " + p.menu.namaTampil + " | note: " + pola.notes.Length + " | bpm: " + pola.bpm);
 
-        void Update()
+        // Mulai rhythm
+        IsRunning = true;
+        finishing = false;
+        foreach (var s in playerScripts) s.enabled = false;
+        SetRhythmVisible(true);
+        score.ResetAll();
+        StartCoroutine(MulaiSetelahJeda());
+    }
+
+    IEnumerator MulaiSetelahJeda()
+    {
+        float sisa = jedaMulai;
+        while (sisa > 0f)
         {
-            if (IsRunning && !finishing && score.coffeeReady)
-                StartCoroutine(Finish());
+            if (teksHitungMundur != null)
+                teksHitungMundur.text = Mathf.CeilToInt(sisa).ToString();
+            sisa -= Time.deltaTime;
+            yield return null;
         }
 
-        IEnumerator Finish()
-        {
-            finishing = true;
-            yield return new WaitForSeconds(3f);
+        if (teksHitungMundur != null) teksHitungMundur.text = "";
+        spawner.Begin();
+    }
 
-            conductor.Stop();
-            SetRhythmVisible(false);
-            foreach (var s in playerScripts) s.enabled = true;
+    void Update()
+    {
+        if (IsRunning && !finishing && score.coffeeReady)
+            StartCoroutine(Finish());
+    }
 
-            HasilRacik hasil = HasilRacik.Miss;
-            if (score.lastAccuracy >= perfectThreshold) hasil = HasilRacik.Perfect;
-            else if (score.lastAccuracy >= goodThreshold) hasil = HasilRacik.Good;
+    IEnumerator Finish()
+    {
+        finishing = true;
+        yield return new WaitForSeconds(3f);
 
-            score.coffeeReady = false;
-            OrderManager.Instance.SelesaiRacik(hasil);
-            IsRunning = false;
-        }
+        conductor.Stop();
+        SetRhythmVisible(false);
+        foreach (var s in playerScripts) s.enabled = true;
+
+        HasilRacik hasil = HasilRacik.Miss;
+        if (score.lastAccuracy >= perfectThreshold) hasil = HasilRacik.Perfect;
+        else if (score.lastAccuracy >= goodThreshold) hasil = HasilRacik.Good;
+
+        score.coffeeReady = false;
+        OrderManager.Instance.SelesaiRacik(hasil);
+        IsRunning = false;
     }
 }

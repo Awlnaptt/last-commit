@@ -5575,25 +5575,25 @@ MonoBehaviour:
   pengaturanMenu:
   - namaMenu: Espresso
     polaManual: {fileID: 0}
-    bpm: 120
-    motifNotes: 3
-    repeats: 2
+    bpm: 104
+    motifNotes: 5
+    repeats: 5
     step: 1
     polaTetap: 0
     variasi: 0
   - namaMenu: Latte
     polaManual: {fileID: 0}
-    bpm: 120
-    motifNotes: 5
-    repeats: 2
+    bpm: 104
+    motifNotes: 7
+    repeats: 3
     step: 1
     polaTetap: 0
     variasi: 0
   - namaMenu: Kopi Gula Aren
     polaManual: {fileID: 0}
-    bpm: 120
-    motifNotes: 4
-    repeats: 3
+    bpm: 104
+    motifNotes: 8
+    repeats: 6
     step: 0.5
     polaTetap: 0
     variasi: 0
@@ -5623,14 +5623,14 @@ MonoBehaviour:
   musikCepat:
     repeatsTambah: 0
     stepKali: 1
-    bpm: 120
-    lagu: {fileID: 0}
+    bpm: 118
+    lagu: {fileID: 8300000, guid: 3ab62df8fd7331a4c8d801effed71790, type: 3}
     offset: 0
   musikAkustik:
     repeatsTambah: 0
     stepKali: 1
-    bpm: 85
-    lagu: {fileID: 0}
+    bpm: 76
+    lagu: {fileID: 8300000, guid: 92be6aed073e4ee468511a639fd29b8b, type: 3}
     offset: 0
   perfectThreshold: 85
   goodThreshold: 50
@@ -7443,6 +7443,7 @@ GameObject:
   m_Component:
   - component: {fileID: 757957162}
   - component: {fileID: 757957161}
+  - component: {fileID: 757957163}
   m_Layer: 0
   m_Name: Conductor
   m_TagString: Untagged
@@ -7463,7 +7464,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   music: {fileID: 0}
-  bpm: 100
+  bpm: 118
   firstBeatOffset: 0
 --- !u!4 &757957162
 Transform:
@@ -7480,6 +7481,103 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &757957163
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 757957160}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 2347946b5ad4de84f881e4e30bba6145, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &768385210
 GameObject:
   m_ObjectHideFlags: 0
@@ -21013,6 +21111,58 @@ Transform:
   - {fileID: 1313419040}
   m_Father: {fileID: 1223374859}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1529380485
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1529380487}
+  - component: {fileID: 1529380488}
+  m_Layer: 0
+  m_Name: MusikLatar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1529380487
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529380485}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.049999714, y: 2.15, z: -0.456609}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1529380488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1529380485}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 534a6ed6f9d69f349b8d64f40497d23b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  musikKedai: {fileID: 8300000, guid: e7996a23ff5947f458a972d20bbf7000, type: 3}
+  musikMalam: {fileID: 8300000, guid: 3f25e201065f99447bfc14a4bace6e00, type: 3}
+  volumeKedai: 0.35
+  volumeMalam: 0.38
+  lamaCrossfade: 2.5
+  lamaSenyapRhythm: 0.6
+  rhythm: {fileID: 574904211}
+  conductor: {fileID: 757957161}
 --- !u!1 &1533105862
 GameObject:
   m_ObjectHideFlags: 0
@@ -29869,3 +30019,4 @@ SceneRoots:
   - {fileID: 2135278704}
   - {fileID: 551665048}
   - {fileID: 121222886}
+  - {fileID: 1529380487}
